@@ -1,0 +1,1 @@
+add('w_mean','Meaning Match','🧠','Find the meaning of the word',()=>{const [a,...b]=four();return q('Pick the meaning',esc(a.w.toUpperCase()),a.d,b.map(x=>x.d),'',d=>`<span class="def">${esc(d)}</span>`)});

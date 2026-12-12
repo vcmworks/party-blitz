@@ -1,0 +1,1 @@
+add('w_spell','Spell Check','✏️','Spot the correct spelling',()=>{const a=pick(words.filter(x=>x.w.length>4)),bad=new Set();let n=0;while(bad.size<3&&n++<60){const t=typo(a.w);if(t!==a.w&&!words.some(x=>x.w===t))bad.add(t)}return q('Which spelling is right?',esc(a.d),a.w,[...bad],'SPELLING')});

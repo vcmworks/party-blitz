@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Party Blitz 22 | Party Night Arcade</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- ==================== PARTY HUB VIEW ==================== -->
+        <div id="view-hub" class="hub-view">
+            <header class="hub-header">
+                <div class="brand-row">
+                    <div class="brand-logo" aria-hidden="true">⚡</div>
+                    <div>
+                        <h1 class="brand-title">PARTY BLITZ 22</h1>
+                        <div class="brand-sub">22 Fast 4-Button Brain & Reflex Mini-Games</div>
+                    </div>
+                </div>
+                <button id="btn-mute-hub" type="button" class="icon-btn" aria-label="Toggle Sound">🔊</button>
+            </header>
+
+            <!-- Duration & Party Modes Bar -->
+            <div class="hub-controls-bar">
+                <div class="timer-group">
+                    <span class="timer-label">Timer:</span>
+                    <button type="button" data-dur="30" class="dur-pill">30s</button>
+                    <button type="button" data-dur="60" class="dur-pill">60s</button>
+                    <button type="button" data-dur="100" class="dur-pill active">100s</button><button type="button" data-dur="180" class="dur-pill">180s</button>
+                </div>
+
+                <div class="party-actions-row">
+                    <button id="btn-start-shuffle" type="button" class="btn-shuffle">
+                        <span>🎉</span><span>Party Shuffle</span>
+                    </button>
+                    <button id="btn-open-passplay" type="button" class="btn-passplay">
+                        <span>👥</span><span>Pass & Play</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 16 Mini-Games Grid -->
+            <div id="cat-row" class="cat-row"></div>
+            <div class="word-row"><span id="word-status"></span><button id="btn-words" type="button" class="cat">New words</button><label class="cat">Import CSV (word,meaning)<input id="word-file" type="file" accept=".csv,.txt" hidden></label></div>
+            <div class="games-grid-wrap">
+                <div id="games-grid" class="games-grid"></div>
+            </div>
+        </div>
+
+        <!-- ==================== ACTIVE GAMEPLAY VIEW ==================== -->
+        <div id="view-play" class="play-view hidden">
+            <header class="hud-top">
+                <div class="hud-left">
+                    <button id="btn-back-hub" type="button" class="icon-btn" title="Back to Hub">🏠</button>
+                    <div class="hud-title-block">
+                        <div id="hud-game-name" class="hud-game-name">Vector Focus</div>
+                        <div class="hud-sub-row">
+                            <span id="hud-mode-badge" class="pill">100s Solo</span>
+                            <span>Best: <strong id="hud-best" class="mono">0</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hud-right">
+                    <div class="stat-pill-box">
+                        <div class="stat-lbl">Streak</div>
+                        <div class="stat-num mono" style="color: var(--neon-amber);">
+                            <span id="hud-streak">0</span>
+                            <span id="hud-mult" class="mult-tag">1x</span>
+                        </div>
+                    </div>
+                    <div class="stat-pill-box">
+                        <div class="stat-lbl">Score</div>
+                        <div id="hud-score" class="stat-num mono">0</div>
+                    </div>
+                    <button id="btn-mute-play" type="button" class="icon-btn" aria-label="Toggle Sound">🔊</button>
+                </div>
+            </header>
+
+            <!-- Timer Bar & Current Objective -->
+            <div class="timer-wrap">
+                <div class="timer-header">
+                    <span id="hud-prompt" class="prompt-badge">Find the center arrow</span>
+                    <span id="hud-clock" class="timer-clock mono">100.0s</span>
+                </div>
+                <div class="timer-track">
+                    <div id="timer-fill" class="timer-fill"></div>
+                </div>
+            </div>
+
+            <!-- Dynamic Mini-Game Arena -->
+            <main id="arena" class="arena">
+                <div id="shuffle-banner" class="shuffle-banner hidden">NEXT GAME: STROOP CLASH!</div>
+                <div id="stage" class="stage-content"></div>
+            </main>
+
+            <!-- Unified Bottom 4-Button Controller -->
+            <footer class="pad-footer">
+                <div class="pad-grid">
+                    <button type="button" data-idx="0" id="pad-0" class="pad-btn">
+                        <span class="pad-key">1 / ←</span>
+                        <div class="pad-main" id="pad-0-main">◀</div>
+                        <div class="pad-sub" id="pad-0-sub">LEFT</div>
+                    </button>
+                    <button type="button" data-idx="1" id="pad-1" class="pad-btn">
+                        <span class="pad-key">2 / ↑</span>
+                        <div class="pad-main" id="pad-1-main">▲</div>
+                        <div class="pad-sub" id="pad-1-sub">UP</div>
+                    </button>
+                    <button type="button" data-idx="2" id="pad-2" class="pad-btn">
+                        <span class="pad-key">3 / ↓</span>
+                        <div class="pad-main" id="pad-2-main">▼</div>
+                        <div class="pad-sub" id="pad-2-sub">DOWN</div>
+                    </button>
+                    <button type="button" data-idx="3" id="pad-3" class="pad-btn">
+                        <span class="pad-key">4 / →</span>
+                        <div class="pad-main" id="pad-3-main">▶</div>
+                        <div class="pad-sub" id="pad-3-sub">RIGHT</div>
+                    </button>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ==================== PASS & PLAY SETUP MODAL ==================== -->
+    <div id="modal-passplay" class="modal-overlay hidden">
+        <div class="modal-card">
+            <span class="pill">👥 Party Night Tournament</span>
+            <h2 class="modal-title">Pass & Play Setup</h2>
+            <p class="modal-sub">Each player takes a timed turn on the same device. Highest score claims the crown!</p>
+
+            <div class="timer-label" style="margin-bottom: 6px;">Number of Players (2–6)</div>
+            <div id="pp-count-row" class="player-count-row">
+                <button type="button" data-cnt="2" class="cnt-btn active">2</button>
+                <button type="button" data-cnt="3" class="cnt-btn">3</button>
+                <button type="button" data-cnt="4" class="cnt-btn">4</button>
+                <button type="button" data-cnt="5" class="cnt-btn">5</button>
+                <button type="button" data-cnt="6" class="cnt-btn">6</button>
+            </div>
+
+            <div id="pp-inputs" class="player-inputs"></div>
+
+            <div class="timer-label" style="margin-bottom: 6px;">Tournament Game Mode</div>
+            <select id="pp-game-select" class="mode-select-box">
+                <option value="shuffle">🎉 PARTY SHUFFLE (Random Switch Every 3 Hits)</option>
+            </select>
+
+            <button id="btn-launch-pp" type="button" class="btn-cta">Start Party Tournament</button>
+            <div class="btn-row">
+                <button id="btn-close-pp" type="button" class="btn-ghost">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PASS & PLAY HANDOFF MODAL ==================== -->
+    <div id="modal-handoff" class="modal-overlay hidden">
+        <div class="modal-card">
+            <span id="ho-progress" class="pill violet">Player 1 of 4</span>
+            <h2 id="ho-player-name" class="modal-title">Player 1's Turn!</h2>
+            <p id="ho-desc" class="modal-sub">Pass the device to Player 1. Get ready for 100 seconds of rapid-fire action!</p>
+            <div id="ho-standings" class="podium-list hidden"></div>
+            <button id="btn-ready-turn" type="button" class="btn-cta">I'm Ready — Go!</button>
+        </div>
+    </div>
+
+    <!-- ==================== RESULTS / PODIUM MODAL ==================== -->
+    <div id="modal-results" class="modal-overlay hidden">
+        <div class="modal-card">
+            <span id="res-badge" class="pill amber">100s Time Up</span>
+            <h2 id="res-title" class="modal-title">Round Complete</h2>
+            <div id="res-new-best" class="pill emerald hidden" style="margin-bottom: 6px;">★ New Personal Best!</div>
+
+            <!-- Solo / Shuffle Summary -->
+            <div id="res-solo-stats" class="res-grid">
+                <div class="res-box">
+                    <div class="res-lbl">Score</div>
+                    <div id="res-score" class="res-val mono">0</div>
+                </div>
+                <div class="res-box">
+                    <div class="res-lbl">Best</div>
+                    <div id="res-best" class="res-val mono" style="color: var(--neon-cyan);">0</div>
+                </div>
+                <div class="res-box">
+                    <div class="res-lbl">Accuracy</div>
+                    <div id="res-acc" class="res-val mono" style="color: var(--neon-emerald);">0%</div>
+                </div>
+                <div class="res-box">
+                    <div class="res-lbl">Max Streak</div>
+                    <div id="res-streak" class="res-val mono" style="color: var(--neon-amber);">0</div>
+                </div>
+                <div class="res-box span-2">
+                    <div class="res-lbl">Puzzles Solved</div>
+                    <div id="res-solved" class="res-val mono">0</div>
+                </div>
+            </div>
+
+            <!-- Pass & Play Podium -->
+            <div id="res-podium" class="podium-list hidden"></div>
+
+            <!-- Quick Timer Switcher -->
+            <div class="timer-group" style="justify-content: center; margin: 10px 0;">
+                <span class="timer-label">Timer:</span>
+                <button type="button" data-dur="30" class="dur-pill">30s</button>
+                <button type="button" data-dur="60" class="dur-pill">60s</button>
+                <button type="button" data-dur="100" class="dur-pill active">100s</button><button type="button" data-dur="180" class="dur-pill">180s</button>
+            </div>
+
+            <div class="btn-row">
+                <button id="btn-res-hub" type="button" class="btn-ghost">Party Hub</button>
+                <button id="btn-res-again" type="button" class="btn-cta">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confetti-layer" class="confetti-layer"></div>
+
+    <script src="js/core/utils.js"></script>
+    <script src="js/core/words.js"></script>
+    <script src="js/games/vector-focus.js"></script>
+    <script src="js/games/stroop-clash.js"></script>
+    <script src="js/games/odd-one-out.js"></script>
+    <script src="js/games/quick-math.js"></script>
+    <script src="js/games/majority-vote.js"></script>
+    <script src="js/games/reverse-arrow.js"></script>
+    <script src="js/games/min-max.js"></script>
+    <script src="js/games/missing-num.js"></script>
+    <script src="js/games/simon-flash.js"></script>
+    <script src="js/games/clock-reader.js"></script>
+    <script src="js/games/word-fill.js"></script>
+    <script src="js/games/count-dots.js"></script>
+    <script src="js/games/shape-rotation.js"></script>
+    <script src="js/games/category-blitz.js"></script>
+    <script src="js/games/fastest-reflex.js"></script>
+    <script src="js/games/grid-memory.js"></script>
+    <script src="js/games/word-definition.js"></script>
+    <script src="js/games/word-meaning.js"></script>
+    <script src="js/games/word-unscramble.js"></script>
+    <script src="js/games/word-spell.js"></script>
+    <script src="js/games/synonym.js"></script>
+    <script src="js/games/antonym.js"></script>
+    <script src="js/core/engine.js"></script>
+    <script src="js/ui/filters.js"></script>
+    <script src="js/ui/word-loader.js"></script>
+</body>
+</html>
